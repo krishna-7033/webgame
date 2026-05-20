@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Space Invaders — C++ Arcade</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="arcade-cabinet">
+      <header class="marquee">
+        <h1>SPACE INVADERS</h1>
+        <p class="subtitle">C++ &bull; SDL2 &bull; WebAssembly</p>
+      </header>
+
+      <div class="screen-bezel">
+        <div class="scanlines"></div>
+        <canvas
+          id="canvas"
+          oncontextmenu="event.preventDefault()"
+          tabindex="-1"
+        ></canvas>
+        <div id="loading" class="loading">
+          <div class="spinner"></div>
+          <p>Loading game&hellip;</p>
+        </div>
+      </div>
+
+      <div class="controls-info">
+        <div class="control-group">
+          <kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>A</kbd><kbd>D</kbd>
+          <span class="label">MOVE</span>
+        </div>
+        <div class="control-group">
+          <kbd>SPACE</kbd>
+          <span class="label">SHOOT</span>
+        </div>
+        <div class="control-group">
+          <button id="mute-btn" class="mute-btn" title="Toggle Sound">
+            🔊
+          </button>
+          <span class="label">SOUND</span>
+        </div>
+      </div>
+
+      <footer class="credits">Powered by Emscripten &amp; SDL2</footer>
+    </div>
+
+    <script>
+      // Sound mute toggle
+      (function () {
+        var btn = document.getElementById("mute-btn");
+        var muted = false;
+        btn.addEventListener("click", function () {
+          muted = !muted;
+          if (window._sndCtx) {
+            if (muted) {
+              window._sndCtx.suspend();
+            } else {
+              window._sndCtx.resume();
+            }
+          }
+          btn.textContent = muted ? "🔇" : "🔊";
+        });
+      })();
+    </script>
+
+    <script>
+      var Module = {
+        canvas: (function () {
+          var canvas = document.getElementById("canvas");
+          // Resume AudioContext on first user interaction (browser policy)
+          document.addEventListener(
+            "click",
+            function () {
+              if (window._sndCtx && window._sndCtx.state === "suspended") {
+                window._sndCtx.resume();
+              }
+            },
+            { once: true },
+          );
+          document.addEventListener(
+            "keydown",
+            function () {
+              if (window._sndCtx && window._sndCtx.state === "suspended") {
+                window._sndCtx.resume();
+              }
+            },
+            { once: true },
+          );
+          canvas.addEventListener(
+            "webglcontextlost",
+            function (e) {
+              alert("WebGL context lost. Reload the page.");
+              e.preventDefault();
+            },
+            false,
+          );
+          return canvas;
+        })(),
+        onRuntimeInitialized: function () {
+          document.getElementById("loading").style.display = "none";
+          document.getElementById("canvas").focus();
+        },
+      };
+    </script>
+    <script src="game.js"></script>
+  </body>
+</html>
